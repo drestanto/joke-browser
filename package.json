@@ -1,0 +1,13 @@
+{
+  "name": "joke-browser",
+  "version": "1.0.0",
+  "description": "A browser-like UI that replaces all images on visited pages with joke images, resized to match the original.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

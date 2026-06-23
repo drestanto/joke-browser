@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joke Browser</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="browser">
+    <!-- Title bar with macOS-style dots -->
+    <div class="titlebar">
+      <div class="dots">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div class="title">😜 Joke Browser</div>
+      <div class="spacer"></div>
+    </div>
+
+    <!-- Navigation toolbar -->
+    <div class="toolbar">
+      <button id="back" class="nav-btn" title="Back">‹</button>
+      <button id="forward" class="nav-btn" title="Forward">›</button>
+      <button id="refresh" class="nav-btn" title="Refresh">⟳</button>
+      <form id="addressForm" class="address-form">
+        <input id="address" class="address-bar" type="text"
+               placeholder="Enter a URL, e.g. https://example.com" />
+      </form>
+      <button id="go" class="go-btn">Go</button>
+    </div>
+
+    <!-- Joke preset picker -->
+    <div class="preset-bar">
+      <span class="preset-label">Replace images with:</span>
+      <select id="preset" class="preset-select">
+        <option value="cage">Nicolas Cage</option>
+        <option value="cat">Random cat</option>
+        <option value="shiba">Shiba Inu</option>
+        <option value="travolta">John Travolta (confused gif)</option>
+        <option value="troll">Trollface</option>
+      </select>
+    </div>
+
+    <!-- Page viewport -->
+    <div class="viewport">
+      <iframe id="frame" class="frame" sandbox="allow-scripts allow-same-origin"></iframe>
+      <div id="welcome" class="welcome">
+        <h1>😜 Joke Browser</h1>
+        <p>Type a URL above and hit <strong>Go</strong>. Every image on the page
+           gets swapped for the joke of your choice — resized to fit.</p>
+        <div class="examples">
+          <button class="example" data-url="https://example.com">example.com</button>
+          <button class="example" data-url="https://en.wikipedia.org/wiki/Cat">wikipedia.org/Cat</button>
+          <button class="example" data-url="https://news.ycombinator.com">news.ycombinator.com</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="statusbar">
+      <span id="status">Siap.</span>
+      <span class="spacer"></span>
+      <span id="jokeCount">0 gambar ke-replace di halaman ini</span>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
