@@ -56,6 +56,28 @@ const INJECT_TEMPLATE = `
     { subtree: true, childList: true, attributes: true, attributeFilter: ['src','srcset','style'] });
   window.addEventListener('load', replaceAll);
 
+  // Intercept form submissions so they flow back through the proxy.
+  document.addEventListener('submit', function(e) {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    e.preventDefault();
+    const method = (form.method || 'get').toLowerCase();
+    const action = form.action || document.location.href;
+    if (method === 'get') {
+      const params = new URLSearchParams(new FormData(form));
+      try {
+        const url = new URL(action, document.baseURI);
+        params.forEach((v, k) => url.searchParams.set(k, v));
+        parent.postMessage({ type: 'joke-navigate', url: url.href }, '*');
+      } catch(err) {}
+    } else {
+      try {
+        const url = new URL(action, document.baseURI);
+        parent.postMessage({ type: 'joke-navigate', url: url.href }, '*');
+      } catch(err) {}
+    }
+  }, true);
+
   // Intercept link clicks so navigation flows back through the proxy.
   document.addEventListener('click', function(e) {
     const a = e.target.closest && e.target.closest('a[href]');
@@ -94,6 +116,14 @@ function rewriteUrls(html, baseUrl) {
     });
 
   return html;
+}
+
+function injectBase(html, baseUrl) {
+  const tag = `<base href="${baseUrl}">`;
+  if (/<head[^>]*>/i.test(html)) {
+    return html.replace(/<head[^>]*>/i, (m) => m + tag);
+  }
+  return tag + html;
 }
 
 function injectScript(html, baseUrl, mode) {
@@ -162,6 +192,8 @@ app.get('/api/proxy', async (req, res) => {
 
     let html = await upstream.text();
     const finalBase = upstream.url || url.href; // honor redirects
+    // Strip CSP meta tags so our injected script isn't blocked.
+    html = html.replace(/<meta[^>]+http-equiv\s*=\s*["']?content-security-policy["']?[^>]*>/gi, '');
     html = rewriteUrls(html, finalBase);
     html = injectScript(html, jokeBase, jokeMode);
 
