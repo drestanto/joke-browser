@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const sharp = require('sharp');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -107,6 +108,21 @@ function injectScript(html, baseUrl, mode) {
   }
   return html + tag;
 }
+
+const JOKE_IMAGE = path.join(__dirname, 'public', 'images', 'joke.jpg');
+
+app.get('/api/image', async (req, res) => {
+  const w = Math.min(Math.max(parseInt(req.query.w) || 300, 10), 2000);
+  const h = Math.min(Math.max(parseInt(req.query.h) || 300, 10), 2000);
+  try {
+    const buf = await sharp(JOKE_IMAGE).resize(w, h, { fit: 'cover' }).jpeg().toBuffer();
+    res.set('Content-Type', 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.send(buf);
+  } catch (err) {
+    res.status(500).send('Image error: ' + err.message);
+  }
+});
 
 app.get('/api/proxy', async (req, res) => {
   const target = req.query.url;

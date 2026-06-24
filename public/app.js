@@ -1,12 +1,6 @@
 (function () {
   // Joke presets. dynamic = supports {w}/{h}, static = single bundled file.
-  const PRESETS = {
-    cage:     { base: 'https://placecage.com/{w}/{h}',                   mode: 'dynamic' },
-    cat:      { base: 'https://cataas.com/cat?width={w}&height={h}',     mode: 'dynamic' },
-    shiba:    { base: 'https://placedog.net/{w}/{h}',                    mode: 'dynamic' },
-    travolta: { base: '/travolta.gif',                                  mode: 'static'  },
-    troll:    { base: '/trollface.png',                                 mode: 'static'  },
-  };
+  const JOKE = { base: '/api/image?w={w}&h={h}', mode: 'dynamic' };
 
   const $ = (id) => document.getElementById(id);
   const frame = $('frame');
@@ -19,12 +13,8 @@
   const history = [];
   let index = -1; // points at the current entry in `history`
 
-  function currentPreset() {
-    return PRESETS[$('preset').value] || PRESETS.cage;
-  }
-
   function proxyUrl(target) {
-    const p = currentPreset();
+    const p = JOKE;
     const params = new URLSearchParams({
       url: target,
       joke: p.base,
@@ -83,11 +73,6 @@
   });
 
   $('refresh').addEventListener('click', () => {
-    if (index >= 0) navigate(history[index], false);
-  });
-
-  // Re-load current page when the joke preset changes.
-  $('preset').addEventListener('change', () => {
     if (index >= 0) navigate(history[index], false);
   });
 
